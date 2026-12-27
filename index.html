@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromoVideo Studio R.S v3.0 — L&amp;R creaciones</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #0b1220;
+      --border: #243247;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(11, 18, 32, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    header h1 { font-size: 1.15rem; font-weight: 800; }
+    .pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 700;
+    }
+    header span.sub { font-size: 0.82rem; color: var(--muted); }
+
+    .app {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: fit-content;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: #38bdf8; }
+    input[type="color"] {
+      width: 100%;
+      height: 38px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      cursor: pointer;
+    }
+    input[type="file"] {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: #cbd5e1; }
+    .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; }
+    .btn-secondary { background: #26354d; color: var(--text); border: 1px solid #394e70; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+
+    .preview-area {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 520px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 72vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #020617;
+    }
+    .progress-wrap {
+      width: min(540px, 100%);
+      height: 7px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.1s linear;
+    }
+    .status { font-size: 0.88rem; color: #cbd5e1; text-align: center; min-height: 1.3em; }
+    .wa-link {
+      font-size: 0.82rem;
+      color: #86efac;
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      display: none;
+    }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .thumbs img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">
+      <h1>PromoVideo Studio</h1>
+      <span class="pill">v3.0 Real Motion</span>
+    </div>
+    <span class="sub">Facebook · Reels · TikTok · WhatsApp · Gratis</span>
+  </header>
+
+  <main class="app">
+    <section class="panel">
+      <div class="section-label">1. Producto y textos</div>
+
+      <div class="field">
+        <label>Fotos del producto (1 o varias)</label>
+        <input type="file" id="imgInput" accept="image/*" multiple />
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" id="prodName" value="Mi Princesa" maxlength="48" />
+      </div>
+
+      <div class="field">
+        <label>Gancho / Mensaje principal</label>
+        <input type="text" id="prodHook" value="Calidad garantizada · Entrega rápida" maxlength="110" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Etiqueta corta (badge)</label>
+          <input type="text" id="prodBadge" value="20% OFF" maxlength="18" />
+        </div>
+        <div class="field">
+          <label>Marca / @usuario</label>
+          <input type="text" id="prodBrand" value="L&amp;R creaciones" maxlength="28" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Llamado a la acción (CTA)</label>
+          <input type="text" id="prodCta" value="Pide por WhatsApp" maxlength="36" />
+        </div>
+        <div class="field">
+          <label>WhatsApp (ej. 56912345678)</label>
+          <input type="text" id="waPhone" value="" maxlength="20" placeholder="Opcional" />
+        </div>
+      </div>
+
+      <div class="section-label">2. Movimiento y formato</div>
+
+      <div class="row">
+        <div class="field">
+          <label>Plataforma / Formato</label>
+          <select id="format">
+            <option value="1:1">1:1 (Facebook / Instagram)</option>
+            <option value="4:5">4:5 (Facebook / IG Feed)</option>
+            <option value="9:16">9:16 (FB Reels / TikTok / Shorts)</option>
+            <option value="16:9">16:9 (Facebook / YouTube / Web)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Duración</label>
+          <select id="duration">
+            <option value="5">5 segundos</option>
+            <option value="8" selected>8 segundos</option>
+            <option value="12">12 segundos</option>
+            <option value="15">15 segundos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Estilo de movimiento</label>
+          <select id="motion">
+            <option value="gimbal" selected>Gimbal + Luz real</option>
+            <option value="parallax">Parallax 3D suave</option>
+            <option value="cinema">Zoom cinematográfico</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Plantilla visual</label>
+          <select id="template">
+            <option value="cinema">Cine Oscuro</option>
+            <option value="promo">Energía Promo</option>
+            <option value="aurora">Aurora Moderna</option>
+            <option value="clean">Limpio Editorial</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Encuadre de foto</label>
+          <select id="fitMode">
+            <option value="cover" selected>Llenar marco</option>
+            <option value="blurfit">Ajustar + fondo blur</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Color de acento / FPS</label>
+          <div class="row" style="gap:6px;">
+            <input type="color" id="accent" value="#22c55e" />
+            <select id="fps">
+              <option value="30" selected>30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" id="lightLeakToggle" checked /> Destello luz</label>
+        <label><input type="checkbox" id="watermarkToggle" /> Sello L&amp;R</label>
+        <label><input type="checkbox" id="savePrefsToggle" checked /> Recordar</label>
+      </div>
+
+      <div class="field">
+        <label>Música de fondo (opcional .mp3 / .wav)</label>
+        <input type="file" id="audioInput" accept="audio/*" />
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" id="playBtn">▶ Previsualizar animación</button>
+        <button class="btn btn-primary" id="exportBtn">⬇ Generar y Descargar Video</button>
+        <button class="btn btn-danger" id="cancelBtn" style="display:none;">■ Cancelar grabación</button>
+      </div>
+    </section>
+
+    <section class="preview-area">
+      <canvas id="canvas"></canvas>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="status" id="status">Listo para previsualizar o exportar.</div>
+      <a class="wa-link" id="waLink" target="_blank" rel="noopener">Abrir enlace de WhatsApp para publicar</a>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const thumbsEl = document.getElementById('thumbs');
+    const statusEl = document.getElementById('status');
+    const progressBar = document.getElementById('progressBar');
+    const waLink = document.getElementById('waLink');
+
+    const ids = [
+      'prodName', 'prodHook', 'prodBadge', 'prodBrand', 'prodCta', 'waPhone',
+      'format', 'duration', 'motion', 'template', 'fitMode', 'accent', 'fps'
+    ];
+    const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const imgInput = document.getElementById('imgInput');
+    const audioInput = document.getElementById('audioInput');
+    const lightLeakToggle = document.getElementById('lightLeakToggle');
+    const watermarkToggle = document.getElementById('watermarkToggle');
+    const savePrefsToggle = document.getElementById('savePrefsToggle');
+    const playBtn = document.getElementById('playBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    const STORAGE_KEY = 'promovideo_lr_prefs_v3';
+    const formats = {
+      '9:16': [1080, 1920],
+      '4:5': [1080, 1350],
+      '1:1': [1080, 1080],
+      '16:9': [1920, 1080]
+    };
+
+    let images = [];
+    let audioFile = null;
+    let rafId = null;
+    let activeRecorder = null;
+    let activeAudioCleanup = null;
+    let cancelled = false;
+    let pointerOffset = { x: 0, y: 0 };
+
+    canvas.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointerOffset.x = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+      pointerOffset.y = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+    });
+
+    function savePrefs() {
+      if (!savePrefsToggle.checked) return;
+      const data = Object.fromEntries(ids.map(id => [id, els[id].value]));
+      data.lightLeak = lightLeakToggle.checked;
+      data.watermark = watermarkToggle.checked;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        ids.forEach(id => { if (data[id] !== undefined) els[id].value = data[id]; });
+        if (typeof data.lightLeak === 'boolean') lightLeakToggle.checked = data.lightLeak;
+        if (typeof data.watermark === 'boolean') watermarkToggle.checked = data.watermark;
+      } catch (_) {}
+    }
+
+    function updateWaLink() {
+      const phone = (els.waPhone.value || '').replace(/\D+/g, '');
+      if (!phone) { waLink.style.display = 'none'; return; }
+      const msg = encodeURIComponent(`Hola, vi ${els.prodName.value || 'su producto'} en ${els.prodBrand.value || 'L&R creaciones'}.`);
+      waLink.href = `https://wa.me/${phone}?text=${msg}`;
+      waLink.style.display = 'inline-block';
+    }
+
+    function resizeCanvas() {
+      const [w, h] = formats[els.format.value] || [1080, 1080];
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+
+    function truncateText(text, maxWidth) {
+      const clean = (text || '').trim();
+      if (!clean || ctx.measureText(clean).width <= maxWidth) return clean;
+      let out = clean;
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      return out + '…';
+    }
+
+    function wrapLines(text, maxWidth, maxLines = 2) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+          if (lines.length === maxLines) break;
+        }
+      }
+      if (lines.length < maxLines && current) lines.push(current);
+      if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+        lines[maxLines - 1] = truncateText(lines[maxLines - 1] + ' …', maxWidth);
+      }
+      return lines;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.closePath();
+    }
+
+    function drawBackground(w, h, tpl, accent, progress) {
+      if (tpl === 'clean') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#f8fafc');
+        g.addColorStop(1, '#e2e8f0');
+        ctx.fillStyle = g;
+      } else if (tpl === 'promo') {
+        const shift = Math.sin(progress * Math.PI * 2) * 90;
+        const g = ctx.createLinearGradient(0, shift, w, h - shift);
+        g.addColorStop(0, '#090d16');
+        g.addColorStop(0.55, '#1e293b');
+        g.addColorStop(1, accent);
+        ctx.fillStyle = g;
+      } else if (tpl === 'aurora') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#070b14');
+        g.addColorStop(0.5, '#172554');
+        g.addColorStop(1, '#312e81');
+        ctx.fillStyle = g;
+      } else {
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        g.addColorStop(0, '#1e293b');
+        g.addColorStop(1, '#020617');
+        ctx.fillStyle = g;
+      }
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawPhotoMotion(img, x, y, w, h, localP, index) {
+      const motion = els.motion.value;
+      const dir = index % 2 === 0 ? 1 : -1;
+      const breathe = Math.sin(localP * Math.PI * 2) * 0.014;
+      let zoom = 1.05 + localP * 0.08 + breathe;
+      let panX = 0;
+      let panY = 0;
+
+      if (motion === 'gimbal') {
+        panX = Math.sin(localP * Math.PI) * w * 0.045 * dir + pointerOffset.x * 18;
+        panY = Math.cos(localP * Math.PI * 0.8) * h * 0.025 + pointerOffset.y * 12;
+      } else if (motion === 'parallax') {
+        zoom = 1.08 + Math.sin(localP * Math.PI) * 0.05;
+        panX = (localP - 0.5) * w * 0.08 * dir + pointerOffset.x * 24;
+        panY = pointerOffset.y * 16;
+      } else {
+        zoom = 1.02 + localP * 0.14;
+      }
+
+      if (els.fitMode.value === 'blurfit') {
+        ctx.save();
+        ctx.filter = 'blur(26px) brightness(0.65)';
+        const bgScale = Math.max(w / img.width, h / img.height) * 1.15;
+        const bw = img.width * bgScale;
+        const bh = img.height * bgScale;
+        ctx.drawImage(img, x + (w - bw) / 2, y + (h - bh) / 2, bw, bh);
+        ctx.restore();
+
+        const ratio = Math.min((w * 0.92) / img.width, (h * 0.92) / img.height) * (1 + breathe * 0.7);
+        const dw = img.width * ratio;
+        const dh = img.height * ratio;
+        ctx.drawImage(img, x + (w - dw) / 2 + panX * 0.35, y + (h - dh) / 2 + panY * 0.35, dw, dh);
+        return;
+      }
+
+      const scale = Math.max(w / img.width, h / img.height) * zoom;
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2 + panX, y + (h - dh) / 2 + panY, dw, dh);
+    }
+
+    function drawFrame(progress) {
+      resizeCanvas();
+      const w = canvas.width;
+      const h = canvas.height;
+      const minSide = Math.min(w, h);
+      const isLandscape = w > h;
+      const tpl = els.template.value;
+      const accent = els.accent.value;
+      const isLight = tpl === 'clean';
+      const pad = Math.round(minSide * 0.055);
+
+      drawBackground(w, h, tpl, accent, progress);
+
+      // Cabecera
+      const topY = pad + Math.round(minSide * 0.042);
+      const badgeRaw = (els.prodBadge.value || '').trim();
+      const badgeH = Math.round(minSide * 0.06);
+      let badgeW = 0;
+
+      if (badgeRaw) {
+        ctx.save();
+        ctx.font = `800 ${Math.round(minSide * 0.031)}px system-ui, sans-serif`;
+        const maxBadgeW = w * 0.34;
+        const label = truncateText(badgeRaw, maxBadgeW - 42);
+        badgeW = Math.min(maxBadgeW, Math.max(120, ctx.measureText(label).width + 42));
+        const pulse = 1 + Math.sin(progress * Math.PI * 4) * 0.03;
+        ctx.translate(w - pad - badgeW / 2, topY);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = accent;
+        roundRect(-badgeW / 2, -badgeH / 2, badgeW, badgeH, badgeH / 2);
+        ctx.fill();
+        ctx.fillStyle = '#07110b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 0, 1);
+        ctx.restore();
+      }
+
+      const brandMaxW = w - pad * 2 - (badgeW ? badgeW + 20 : 0);
+      ctx.font = `700 ${Math.round(minSide * 0.033)}px system-ui, sans-serif`;
+      ctx.fillStyle = isLight ? '#334155' : '#cbd5e1';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(truncateText(els.prodBrand.value || 'L&R creaciones', brandMaxW), pad, topY);
+
+      // Marco de foto con aire reservado abajo
+      const ctaText = (els.prodCta.value || '').trim();
+      const ctaH = ctaText ? Math.round(minSide * 0.086) : 0;
+      const bottomMargin = pad + ctaH + Math.round(h * 0.045);
+      const textBlockH = Math.round(h * (isLandscape ? 0.23 : 0.25));
+      const imgX = pad;
+      const imgY = topY + badgeH * 0.7 + Math.round(h * 0.025);
+      const imgW = w - pad * 2;
+      const imgH = Math.max(220, h - imgY - bottomMargin - textBlockH);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 32;
+      roundRect(imgX, imgY, imgW, imgH, 32);
+      ctx.fillStyle = isLight ? '#ffffff' : '#0f172a';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundRect(imgX, imgY, imgW, imgH, 32);
+      ctx.clip();
+
+      if (images.length > 0) {
+        const count = images.length;
+        const scaled = progress * count;
+        const idx = Math.min(count - 1, Math.floor(scaled));
+        const localP = scaled - idx;
+
+        drawPhotoMotion(images[idx], imgX, imgY, imgW, imgH, localP, idx);
+
+        if (idx + 1 < count && localP > 0.78) {
+          ctx.save();
+          ctx.globalAlpha = (localP - 0.78) / 0.22;
+          drawPhotoMotion(images[idx + 1], imgX, imgY, imgW, imgH, 0, idx + 1);
+          ctx.restore();
+        }
+      } else {
+        ctx.fillStyle = isLight ? '#e2e8f0' : '#0f172a';
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(imgX + imgW / 2, imgY + imgH / 2, minSide * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#07110b';
+        ctx.font = `800 ${Math.round(minSide * 0.038)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SUBE TUS FOTOS', imgX + imgW / 2, imgY + imgH / 2);
+      }
+
+      if (lightLeakToggle.checked) {
+        const sweepX = imgX - imgW * 0.5 + progress * imgW * 2;
+        const leak = ctx.createLinearGradient(sweepX, imgY, sweepX + imgW * 0.45, imgY + imgH);
+        leak.addColorStop(0, 'rgba(255,255,255,0)');
+        leak.addColorStop(0.5, 'rgba(255,255,255,0.13)');
+        leak.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = leak;
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+      }
+      ctx.restore();
+
+      // Textos inferiores
+      const titleY = imgY + imgH + Math.round(h * 0.036);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+      ctx.font = `900 ${Math.round(minSide * 0.054)}px system-ui, sans-serif`;
+      const titleLines = wrapLines(els.prodName.value || 'Tu Producto', w - pad * 2, 1);
+      ctx.fillText(titleLines[0] || '', w / 2, titleY);
+
+      ctx.fillStyle = isLight ? '#475569' : '#cbd5e1';
+      ctx.font = `500 ${Math.round(minSide * 0.032)}px system-ui, sans-serif`;
+      const hookLines = wrapLines(els.prodHook.value || '', w - pad * 2.4, 2);
+      const hookY = titleY + Math.round(minSide * 0.068);
+      hookLines.forEach((line, i) => ctx.fillText(line, w / 2, hookY + i * Math.round(minSide * 0.042)));
+
+      // Botón CTA
+      if (ctaText) {
+        const ctaW = Math.min(w - pad * 2, Math.max(300, w * 0.78));
+        const ctaX = (w - ctaW) / 2;
+        const ctaY = h - pad - ctaH - 12;
+        ctx.fillStyle = accent;
+        roundRect(ctaX, ctaY, ctaW, ctaH, ctaH / 2);
+        ctx.fill();
+        ctx.fillStyle = '#07110b';
+        ctx.font = `800 ${Math.round(minSide * 0.035)}px system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(truncateText(ctaText, ctaW - 40), w / 2, ctaY + ctaH / 2 + 1);
+      }
+
+      if (watermarkToggle.checked) {
+        ctx.font = `600 ${Math.round(minSide * 0.02)}px system-ui, sans-serif`;
+        ctx.fillStyle = isLight ? 'rgba(15,23,42,0.45)' : 'rgba(248,250,252,0.45)';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('L&R creaciones', w - 22, h - 14);
+      }
+
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, h - 8, w * progress, 8);
+      progressBar.style.width = `${Math.round(progress * 100)}%`;
+    }
+
+    imgInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      images = [];
+      thumbsEl.innerHTML = '';
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        const thumb = document.createElement('img');
+        thumb.src = url;
+        thumbsEl.appendChild(thumb);
+        const img = new Image();
+        img.src = url;
+        await new Promise((res) => { img.onload = res; img.onerror = res; });
+        images.push(img);
+      }
+      statusEl.textContent = images.length ? `${images.length} foto(s) cargada(s).` : 'Mostrando demo.';
+      drawFrame(0.35);
+    });
+
+    audioInput.addEventListener('change', (e) => {
+      audioFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+      statusEl.textContent = audioFile ? `Audio listo: ${audioFile.name}` : 'Sin música de fondo.';
+    });
+
+    [...ids.map(id => els[id]), lightLeakToggle, watermarkToggle, savePrefsToggle].forEach(el => {
+      const onChange = () => { savePrefs(); updateWaLink(); drawFrame(0.35); };
+      el.addEventListener('input', onChange);
+      el.addEventListener('change', onChange);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const durMs = parseInt(els.duration.value, 10) * 1000;
+      const start = performance.now();
+      statusEl.textContent = 'Reproduciendo vista previa...';
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / durMs);
+        drawFrame(p);
+        if (p < 1) rafId = requestAnimationFrame(tick);
+        else statusEl.textContent = 'Vista previa finalizada.';
+      };
+      rafId = requestAnimationFrame(tick);
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (activeRecorder && activeRecorder.state !== 'inactive') { try { activeRecorder.stop(); } catch (_) {} }
+      if (activeAudioCleanup) activeAudioCleanup();
+    });
+
+    exportBtn.addEventListener('click', async () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      cancelled = false;
+      exportBtn.disabled = true;
+      playBtn.disabled = true;
+      cancelBtn.style.display = 'block';
+      statusEl.textContent = 'Preparando grabación... no cierres esta pestaña.';
+
+      const durMs = parseInt(els.duration.value, 10) * 1000;
+      const fps = parseInt(els.fps.value, 10) || 30;
+      resizeCanvas();
+      const stream = canvas.captureStream(fps);
+
+      let audioCtx = null;
+      let audioSource = null;
+      activeAudioCleanup = () => {
+        if (audioSource) { try { audioSource.stop(); } catch (_) {} }
+        if (audioCtx) { try { audioCtx.close(); } catch (_) {} }
+      };
+
+      if (audioFile) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const arr = await audioFile.arrayBuffer();
+          const buf = await audioCtx.decodeAudioData(arr);
+          const dest = audioCtx.createMediaStreamDestination();
+          audioSource = audioCtx.createBufferSource();
+          audioSource.buffer = buf;
+          audioSource.loop = true;
+          audioSource.connect(dest);
+          audioSource.start();
+          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch (err) {
+          console.warn('Audio no mezclado:', err);
+        }
+      }
+
+      const mimeOptions = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm'
+      ];
+      const mimeType = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      activeRecorder = recorder;
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        activeAudioCleanup();
+        activeRecorder = null;
+        cancelBtn.style.display = 'none';
+        exportBtn.disabled = false;
+        playBtn.disabled = false;
+
+        if (cancelled) {
+          progressBar.style.width = '0%';
+          statusEl.textContent = 'Grabación cancelada.';
+          return;
+        }
+
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `promovideo-lr-${els.format.value.replace(':', 'x')}-${Date.now()}.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        statusEl.textContent = `¡Listo! Video descargado (.${ext}).`;
+      };
+
+      recorder.start(250);
+      const start = performance.now();
+      const recordTick = (now) => {
+        if (cancelled) return;
+        const p = Math.min(1, (now - start) / durMs);
+        drawFrame(p);
+        statusEl.textContent = `Generando video... ${Math.round(p * 100)}%`;
+        if (p < 1) {
+          rafId = requestAnimationFrame(recordTick);
+        } else {
+          setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 180);
+        }
+      };
+      rafId = requestAnimationFrame(recordTick);
+    });
+
+    loadPrefs();
+    updateWaLink();
+    resizeCanvas();
+    drawFrame(0.35);
+  </script>
+</body>
+</html>
+
